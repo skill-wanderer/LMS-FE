@@ -55,6 +55,11 @@ and output sizes are recorded in [the generation notes](../../../../docs/image-g
 | 21 | `no-best-way-hero.png` | There Is No Best Way to Learn, Only a Better One | Three terrains, each with the vehicle that suits it | ✅ Generated (1600×900) |
 | 22 | `no-best-way-three-fields.png` | " | Same learner in three fields, with different tools in each | ✅ Generated (1600×900) |
 | 23 | `no-best-way-seven-methods.png` | " | Seven method objects joined by one thread | ✅ Generated (1600×900) |
+| 24 | `front-row-hero.png` | Video Puts You in the Front Row, but It Cannot Hear You | Front-row learner with a raised hand, lecturer behind the glass of a screen | ✅ Generated (1600×900) |
+| 25 | `front-row-over-the-shoulder.png` | " | Back row of a lecture hall versus the expert's own screen at home | ✅ Generated (1600×900) |
+| 26 | `front-row-darts.png` | " | Watching the bullseye on screen, then missing at a real dartboard | ✅ Generated (1600×900) |
+
+The second lesson's three reading illustrations are generated and connected, with prompts and output sizes recorded in [its generation notes](../../../../docs/image-generation/video-front-row.md).
 
 ## Square Hero Images (1:1)
 
@@ -70,6 +75,7 @@ and output sizes are recorded in [the generation notes](../../../../docs/image-g
 | 6 | `captain-hero-square.png` | There Is No Deadline: You Are the Captain | ✅ Generated (1024×1024) |
 | 7 | `summary-hero-square.png` | Summary and Takeaway | ✅ Generated (1024×1024) |
 | 8 | `no-best-way-hero-square.png` | There Is No Best Way to Learn, Only a Better One | ✅ Generated (1024×1024) |
+| 9 | `front-row-hero-square.png` | Video Puts You in the Front Row, but It Cannot Hear You | ✅ Generated (1024×1024) |
 
 ## Notes
 

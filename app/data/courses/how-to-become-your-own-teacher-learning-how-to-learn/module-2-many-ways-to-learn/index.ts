@@ -1,5 +1,6 @@
 import type { Module } from '~/types/course'
 import thereIsNoBestWayToLearnOnlyABetterOne from './there-is-no-best-way-to-learn-only-a-better-one'
+import videoPutsYouInTheFrontRowButItCannotHearYou from './video-puts-you-in-the-front-row-but-it-cannot-hear-you'
 
 /**
  * Lessons are added one by one. Keep `lessons` in sync with the files in
@@ -13,6 +14,7 @@ const module2: Module = {
   order: 2,
   lessons: [
     thereIsNoBestWayToLearnOnlyABetterOne,
+    videoPutsYouInTheFrontRowButItCannotHearYou,
   ],
 }
 
