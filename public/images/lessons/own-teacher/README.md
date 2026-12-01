@@ -2,10 +2,8 @@
 
 20 AI-generated images for *How to Become Your Own Teacher*, Module 1.
 
-Every lesson currently points at `/images/courses/placeholder.svg`. Generate an image,
-drop the file in this folder under the exact name below, then change that one `src` in
-the lesson file. Nothing else needs editing — the `<figure>`, alt text and caption are
-already written.
+The checklist tracks the illustrations used by each lesson's Reading tab. Each
+lesson's `<figure>` provides the image path, alt text and caption.
 
 ## House style (prepend to every prompt)
 
@@ -58,8 +56,14 @@ and output sizes are recorded in [the generation notes](../../../../docs/image-g
 | 24 | `front-row-hero.png` | Video Puts You in the Front Row, but It Cannot Hear You | Front-row learner with a raised hand, lecturer behind the glass of a screen | ✅ Generated (1600×900) |
 | 25 | `front-row-over-the-shoulder.png` | " | Back row of a lecture hall versus the expert's own screen at home | ✅ Generated (1600×900) |
 | 26 | `front-row-darts.png` | " | Watching the bullseye on screen, then missing at a real dartboard | ✅ Generated (1600×900) |
+| 27 | `books-hero.png` | Books Explain Almost Anything, but They Cannot Show You | Learner reading in a library hall whose shelves recede into the past | ✅ Generated (1600×900) |
+| 28 | `books-crew-and-desk.png` | " | An author facing a film crew, then writing alone at a quiet desk | ✅ Generated (1600×900) |
+| 29 | `books-knot.png` | " | A knot diagram in a book and a tangled rope, then hands tying the knot on a screen | ✅ Generated (1600×900) |
 
 The second lesson's three reading illustrations are generated and connected, with prompts and output sizes recorded in [its generation notes](../../../../docs/image-generation/video-front-row.md).
+
+The third lesson's three reading illustrations are generated and connected. The
+prompts and cover details are recorded in [its generation notes](../../../../docs/image-generation/books-cannot-show-you.md).
 
 ## Square Hero Images (1:1)
 
@@ -76,6 +80,7 @@ The second lesson's three reading illustrations are generated and connected, wit
 | 7 | `summary-hero-square.png` | Summary and Takeaway | ✅ Generated (1024×1024) |
 | 8 | `no-best-way-hero-square.png` | There Is No Best Way to Learn, Only a Better One | ✅ Generated (1024×1024) |
 | 9 | `front-row-hero-square.png` | Video Puts You in the Front Row, but It Cannot Hear You | ✅ Generated (1024×1024) |
+| 10 | `books-hero-square.png` | Books Explain Almost Anything, but They Cannot Show You | ✅ Generated (1024×1024) |
 
 ## Notes
 
