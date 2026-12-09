@@ -26,5 +26,8 @@ logs
 # LinkedIn post handoff: drafts and scheduling assets, local only
 linkedinPost/
 
+# Subscriber newsletters: Resend broadcast HTML, local only
+Newsletter/
+
 # Local account information, MCP helpers, and sessions
 /dev-op/
