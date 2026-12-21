@@ -10,14 +10,15 @@ export type SubscribeSource = 'home' | 'unknown'
 export interface SubscribeRequest {
   email: string
   source?: SubscribeSource
+  /** From app/utils/turnstile.ts. Required once Turnstile's keys are set. */
+  turnstileToken?: string
 }
 
 /**
- * `subscribed` — contact stored in Resend and the welcome email went out.
- * `accepted`   — contact stored in Resend, but the welcome email failed.
- *                The subscription is still active, so this is not an error.
+ * `subscribed`         — on the list now; the newsletter service sends the welcome email.
+ * `already_subscribed` — was on the list already, so there is no second welcome email.
  */
-export type SubscribeSuccessStatus = 'subscribed' | 'accepted'
+export type SubscribeSuccessStatus = 'subscribed' | 'already_subscribed'
 
 export type SubscribeFailureStatus = 'invalid' | 'throttled' | 'unavailable' | 'failed'
 
@@ -28,7 +29,7 @@ export type SubscribeFailureCode =
   | 'SUBSCRIBE_INVALID_EMAIL'
   | 'SUBSCRIBE_THROTTLED'
   | 'SUBSCRIBE_CONFIG_MISSING'
-  | 'SUBSCRIBE_CONTACT_REJECTED'
+  | 'SUBSCRIBE_VERIFICATION_FAILED'
   | 'SUBSCRIBE_PROVIDER_EXCEPTION'
 
 export interface SubscribeSuccessResponse {

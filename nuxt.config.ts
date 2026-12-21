@@ -1,5 +1,3 @@
-import { fileURLToPath } from 'node:url'
-
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -74,14 +72,14 @@ export default defineNuxtConfig({
   css: ['~/assets/css/main.css'],
 
   runtimeConfig: {
-    // Server-only. Newsletter subscribers are written straight into Resend
-    // contacts, then sent a welcome email — see server/api/subscribe.post.ts.
-    resendApiKey: process.env.NUXT_RESEND_API_KEY || process.env.RESEND_API_KEY || '',
-    resendFromEmail: process.env.NUXT_RESEND_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || '',
-    resendReplyTo: process.env.NUXT_RESEND_REPLY_TO || process.env.RESEND_REPLY_TO || '',
-    resendSegmentId: process.env.NUXT_RESEND_SEGMENT_ID || process.env.RESEND_SEGMENT_ID || '',
+    // Server-only. Subscribers go to Skill-Wanderer's newsletter service, which
+    // keeps the list and sends the emails — see server/api/subscribe.post.ts.
+    newsletterApiUrl: process.env.NUXT_NEWSLETTER_API_URL || 'https://newsletter.skill-wanderer.com',
+    newsletterSiteKey: process.env.NUXT_NEWSLETTER_SITE_KEY || '',
+    turnstileSecretKey: process.env.NUXT_TURNSTILE_SECRET_KEY || '',
     public: {
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://dojo.skill-wanderer.com',
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY || '',
       keycloakUrl: process.env.NUXT_PUBLIC_KEYCLOAK_URL || '',
       keycloakRealm: process.env.NUXT_PUBLIC_KEYCLOAK_REALM || '',
       keycloakClientId: process.env.NUXT_PUBLIC_KEYCLOAK_CLIENT_ID || '',
@@ -105,12 +103,6 @@ export default defineNuxtConfig({
     },
     cloudflare: {
       nodeCompat: true,
-    },
-    alias: {
-      // The Resend SDK dynamically imports this to render React email
-      // components. We only send html/text, so stub it out rather than pull
-      // React into the Worker bundle. See server/stubs/react-email-render.ts.
-      '@react-email/render': fileURLToPath(new URL('./server/stubs/react-email-render.ts', import.meta.url)),
     },
   },
 

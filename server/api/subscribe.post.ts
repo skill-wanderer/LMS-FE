@@ -1,17 +1,13 @@
 /**
  * POST /api/subscribe
  *
- * Newsletter subscription. There is no double opt-in: the address is written
- * straight into Resend contacts, and Resend is then used to send a single
- * welcome email. Because the contact is already stored by the time the email
- * is sent, a delivery failure downgrades the response to `accepted` rather
- * than failing the subscription.
+ * Newsletter subscription. There is no double opt-in: the address goes straight
+ * to the newsletter service, which adds it to the list and sends the welcome
+ * email. Cloudflare Turnstile checks the visitor first, once its keys are set.
  *
- * Requires NUXT_RESEND_API_KEY (needs contacts write access, not just email
- * sending) and NUXT_RESEND_FROM_EMAIL. NUXT_RESEND_REPLY_TO and
- * NUXT_RESEND_SEGMENT_ID are optional.
+ * Requires NUXT_NEWSLETTER_SITE_KEY. NUXT_TURNSTILE_SECRET_KEY turns the bot
+ * check on, together with NUXT_PUBLIC_TURNSTILE_SITE_KEY for the form.
  */
-import { Resend } from 'resend'
 import { getHeader, setResponseHeader, setResponseStatus } from 'h3'
 import type { H3Event } from 'h3'
 import type {
@@ -21,19 +17,18 @@ import type {
   SubscribeSource,
   SubscribeSuccessResponse,
 } from '~/types/subscribe'
-import { createSubscriptionWelcomeEmail } from '../services/email/subscription'
-
+import { addSubscriber } from '../services/newsletter'
+import { verifyTurnstile } from '../services/turnstile'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const MAX_EMAIL_LENGTH = 254
 const THROTTLE_WINDOW_MS = 60_000
-const IDEMPOTENCY_PREFIX = 'skill-wanderer-dojo-subscribe'
-const RESEND_API_KEY_PLACEHOLDER = 'YOUR_RESEND_API_KEY'
 
 const SUBSCRIBED_MESSAGE = 'You’re in! Check your inbox for a welcome email.'
-const ACCEPTED_MESSAGE = 'You’re in! We couldn’t send the welcome email right now, but your subscription is active.'
+const ALREADY_SUBSCRIBED_MESSAGE = 'You’re already on the list. Nothing more to do.'
+const INVALID_EMAIL_MESSAGE = 'Please enter a valid email address.'
 const UNAVAILABLE_MESSAGE = 'Subscriptions are temporarily unavailable. Please try again later.'
-const FAILED_MESSAGE = 'Something went wrong. Please try again.'
+const VERIFICATION_FAILED_MESSAGE = 'The security check failed. Please try again.'
 const THROTTLED_MESSAGE = 'Please wait a moment before trying again.'
 
 /** Best-effort per-isolate throttle. Not a substitute for edge rate limiting. */
@@ -62,36 +57,8 @@ function pruneThrottle(now: number) {
   }
 }
 
-/**
- * Resend dedupes repeat sends on this key, so a subscriber who resubmits the
- * form does not receive a second welcome email.
- */
-async function createIdempotencyKey(email: string): Promise<string> {
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(email))
-  const fingerprint = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0'))
-    .join('')
-    .slice(0, 32)
-  return `${IDEMPOTENCY_PREFIX}:${fingerprint}`
-}
-
 function getSource(value: unknown): SubscribeSource {
   return value === 'home' ? 'home' : 'unknown'
-}
-
-/** Resubmitting an address that is already a contact is a success, not an error. */
-function isExistingContactError(error: unknown): boolean {
-  const message = (error as { message?: unknown } | null)?.message
-  return typeof message === 'string' && /already (exists|registered|subscribed)/i.test(message)
-}
-
-function describeProviderError(error: unknown) {
-  const maybeError = (error ?? {}) as { name?: unknown, code?: unknown, statusCode?: unknown }
-  return {
-    providerCode: typeof maybeError.code === 'string'
-      ? maybeError.code
-      : typeof maybeError.name === 'string' ? maybeError.name : 'UNKNOWN_PROVIDER_ERROR',
-    providerStatusCode: typeof maybeError.statusCode === 'number' ? maybeError.statusCode : undefined,
-  }
 }
 
 function log(level: 'info' | 'warn' | 'error', payload: Record<string, unknown>) {
@@ -170,7 +137,7 @@ export default defineEventHandler(async (event): Promise<SubscribeResponse> => {
     return fail(event, 400, {
       status: 'invalid',
       code: 'SUBSCRIBE_EMAIL_TOO_LONG',
-      message: 'Please enter a valid email address.',
+      message: INVALID_EMAIL_MESSAGE,
       retryable: false,
     }, { maskedEmail, source })
   }
@@ -179,7 +146,7 @@ export default defineEventHandler(async (event): Promise<SubscribeResponse> => {
     return fail(event, 400, {
       status: 'invalid',
       code: 'SUBSCRIBE_INVALID_EMAIL',
-      message: 'Please enter a valid email address.',
+      message: INVALID_EMAIL_MESSAGE,
       retryable: false,
     }, { maskedEmail, source })
   }
@@ -203,15 +170,12 @@ export default defineEventHandler(async (event): Promise<SubscribeResponse> => {
     }, { maskedEmail, source, retryAfterSeconds })
   }
 
-  throttle.set(clientKey, now)
-
   const runtimeConfig = useRuntimeConfig(event)
-  const apiKey = runtimeConfig.resendApiKey?.trim()
-  const fromEmail = runtimeConfig.resendFromEmail?.trim()
-  const replyTo = runtimeConfig.resendReplyTo?.trim()
-  const segmentId = runtimeConfig.resendSegmentId?.trim()
+  const apiUrl = runtimeConfig.newsletterApiUrl?.trim()
+  const siteKey = runtimeConfig.newsletterSiteKey?.trim()
+  const turnstileSecretKey = runtimeConfig.turnstileSecretKey?.trim()
 
-  if (!apiKey || apiKey === RESEND_API_KEY_PLACEHOLDER || !fromEmail) {
+  if (!apiUrl || !siteKey) {
     return fail(event, 503, {
       status: 'unavailable',
       code: 'SUBSCRIBE_CONFIG_MISSING',
@@ -221,55 +185,43 @@ export default defineEventHandler(async (event): Promise<SubscribeResponse> => {
   }
 
   try {
-    const resend = new Resend(apiKey)
+    if (turnstileSecretKey) {
+      const { passed, errors } = await verifyTurnstile(turnstileSecretKey, body.turnstileToken)
 
-    const { error: contactError } = await resend.contacts.create({
-      email,
-      unsubscribed: false,
-      ...(segmentId ? { segments: [{ id: segmentId }] } : {}),
-    })
-
-    if (contactError && !isExistingContactError(contactError)) {
-      return fail(event, 502, {
-        status: 'failed',
-        code: 'SUBSCRIBE_CONTACT_REJECTED',
-        message: FAILED_MESSAGE,
-        retryable: true,
-      }, { maskedEmail, source, ...describeProviderError(contactError), level: 'error' })
-    }
-
-    // The contact is stored in Resend from here on, so a welcome email failure
-    // must not fail the subscription itself.
-    let welcomeEmailSent = false
-
-    try {
-      const { data, error } = await resend.emails.send(
-        createSubscriptionWelcomeEmail(email, fromEmail, replyTo),
-        { idempotencyKey: await createIdempotencyKey(email) },
-      )
-
-      welcomeEmailSent = Boolean(data) && !error
-
-      if (!welcomeEmailSent) {
-        log('error', { event: 'subscribe.welcome_email_failed', maskedEmail, source, ...describeProviderError(error) })
+      if (!passed) {
+        return fail(event, 403, {
+          status: 'failed',
+          code: 'SUBSCRIBE_VERIFICATION_FAILED',
+          message: VERIFICATION_FAILED_MESSAGE,
+          retryable: true,
+        }, { maskedEmail, source, turnstileErrors: errors })
       }
-    } catch (error) {
-      log('error', { event: 'subscribe.welcome_email_failed', maskedEmail, source, ...describeProviderError(error) })
     }
 
-    return succeed(
-      event,
-      welcomeEmailSent
-        ? { status: 'subscribed', message: SUBSCRIBED_MESSAGE }
-        : { status: 'accepted', message: ACCEPTED_MESSAGE },
-      { maskedEmail, source },
-    )
+    // Counted only now, so that a visitor whose security check failed can try again at once.
+    throttle.set(clientKey, now)
+
+    const outcome = await addSubscriber(apiUrl, siteKey, email)
+
+    if (outcome === 'invalid_email') {
+      return fail(event, 400, {
+        status: 'invalid',
+        code: 'SUBSCRIBE_INVALID_EMAIL',
+        message: INVALID_EMAIL_MESSAGE,
+        retryable: false,
+      }, { maskedEmail, source })
+    }
+
+    return succeed(event, {
+      status: outcome,
+      message: outcome === 'subscribed' ? SUBSCRIBED_MESSAGE : ALREADY_SUBSCRIBED_MESSAGE,
+    }, { maskedEmail, source })
   } catch (error) {
     return fail(event, 502, {
       status: 'unavailable',
       code: 'SUBSCRIBE_PROVIDER_EXCEPTION',
       message: UNAVAILABLE_MESSAGE,
       retryable: true,
-    }, { maskedEmail, source, ...describeProviderError(error), level: 'error' })
+    }, { maskedEmail, source, error: String(error), level: 'error' })
   }
 })
