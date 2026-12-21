@@ -2,6 +2,8 @@
 import type { SubscribeResponse } from '~/types/subscribe'
 
 const route = useRoute()
+const { turnstileSiteKey } = useRuntimeConfig().public
+const turnstileBox = ref<HTMLElement | null>(null)
 
 const email = ref('')
 const pending = ref(false)
@@ -18,12 +20,23 @@ async function handleSubscribe() {
   pending.value = true
   errorMessage.value = ''
 
+  let turnstileToken: string | undefined
+  if (turnstileSiteKey && turnstileBox.value) {
+    try {
+      turnstileToken = await getTurnstileToken(turnstileSiteKey, turnstileBox.value)
+    } catch {
+      errorMessage.value = 'The security check failed. Please try again, or pause your ad blocker for this page.'
+      pending.value = false
+      return
+    }
+  }
+
   try {
     // `ignoreResponseError` keeps the structured body on 4xx/5xx so we can show
     // the server's own message instead of a generic network error.
     const response = await $fetch<SubscribeResponse>('/api/subscribe', {
       method: 'POST',
-      body: { email: value, source: route.path === '/' ? 'home' : 'unknown' },
+      body: { email: value, source: route.path === '/' ? 'home' : 'unknown', turnstileToken },
       ignoreResponseError: true,
     })
 
@@ -50,7 +63,7 @@ async function handleSubscribe() {
       <Icon name="mdi:bell-ring-outline" class="text-[2.5rem] text-brand-orange mb-4" />
       <h2 class="gradient-text text-[clamp(1.8rem,4vw,2.5rem)] font-extrabold mb-3">Stay Curious</h2>
       <p class="text-[rgba(224,224,224,0.7)] text-base leading-[1.7] mb-7 sm:text-[1.05rem]">
-        Get notified when new courses drop. Free forever — no spam, just knowledge.
+        Get our newsletter when new courses and lessons drop. Free forever — no spam, just knowledge. Unsubscribe anytime.
       </p>
 
       <Transition name="fade" mode="out-in">
@@ -74,6 +87,9 @@ async function handleSubscribe() {
           <span>{{ successMessage }}</span>
         </div>
       </Transition>
+
+      <!-- Turnstile's widget, which stays empty unless Cloudflare wants a click -->
+      <div ref="turnstileBox" class="flex justify-center" />
 
       <p v-if="errorMessage" class="mt-4 text-sm text-semantic-failure" role="alert">
         {{ errorMessage }}
