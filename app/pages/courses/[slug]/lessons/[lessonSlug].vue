@@ -72,7 +72,7 @@ const submissionPath = computed(() => `courses/${courseSlug}/lessons/${lessonSlu
 // Process YouTube iframes: use privacy-enhanced nocookie domain and add lazy loading
 const processedContent = computed(() => {
   if (!lesson.content) return ''
-  return lesson.content
+  return addFormatTabs(lesson.content, lesson)
     .replace(/https:\/\/www\.youtube\.com\/embed\//g, 'https://www.youtube-nocookie.com/embed/')
     .replace(
       /<iframe([^>]*src="https:\/\/www\.youtube-nocookie\.com\/embed\/[^"]*"[^>]*)>/g,
@@ -344,6 +344,7 @@ async function toggleComplete() {
           </div>
           <div v-show="activeTab === 'content'" class="rounded-b-2xl glass-card">
             <div class="lesson-content p-4 sm:p-6 md:p-8 prose-content" v-html="processedContent" />
+            <LessonFormatPanels :lesson="lesson" />
           </div>
           <div v-show="activeTab === 'quiz'" class="rounded-b-2xl">
             <QuizSection
@@ -358,7 +359,10 @@ async function toggleComplete() {
         </div>
 
         <!-- Article Content (normal when no quiz) -->
-        <div v-else-if="lesson.content" class="lesson-content glass-card p-4 sm:p-6 md:p-8 mb-8 prose-content" v-html="processedContent" />
+        <div v-else-if="lesson.content" class="glass-card mb-8">
+          <div class="lesson-content p-4 sm:p-6 md:p-8 prose-content" v-html="processedContent" />
+          <LessonFormatPanels :lesson="lesson" />
+        </div>
 
         <!-- Quiz only (no content) -->
         <QuizSection

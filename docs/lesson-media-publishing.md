@@ -50,6 +50,28 @@ Follow adjacent lesson conventions:
 | Podcast | Titled `https://open.spotify.com/embed/episode/<id>` iframe | Spotify episode link |
 | Slides | Titled PDF iframe using the public course repository's jsDelivr URL | Open PDF link |
 | Infographic | Responsive image with descriptive alt text using its jsDelivr URL | Open full size link |
+| Comic | The lesson's `comic` field. The Comic tab appears by itself | Download link to the PDF |
+| Interactive | The lesson's `interactive` field. The Interactive tab appears by itself | None |
+
+### Comic
+
+NotebookLM exports a comic as a PDF. Turn each page into an image named `page-1.webp`, `page-2.webp`, and so on (`dev-op/mcp/comic-pages.py` does this), and push the images and the PDF to a `comic` folder inside the lesson's folder in the public course repository. Then add the field to the lesson, with one description per page in `pages`. The descriptions are the alt text, so say what happens on the page.
+
+```ts
+comic: {
+  title: 'Title of the Comic',
+  baseUrl: 'https://cdn.jsdelivr.net/gh/skill-wanderer/<course-repository>@main/<lesson-slug>/comic',
+  pages: ['What happens on page 1.', 'What happens on page 2.'],
+  pdfUrl: 'https://raw.githubusercontent.com/skill-wanderer/<course-repository>/main/<lesson-slug>/comic/<file>.pdf',
+  pdfSize: '26 MB',
+},
+```
+
+Link the PDF from `raw.githubusercontent.com`, because jsDelivr does not serve GitHub files over 20 MB. Mention the comic in the lesson's format notice. Before publishing, read every page against the lesson: check facts, names, and which character each speech bubble points to.
+
+### Interactive
+
+Each exercise is a component in `app/components/interactive/`, built from the lesson's own ideas. To add one, create the component, add its name to `InteractiveName` in `app/types/course.ts` and to the map in `app/components/LessonFormatPanels.vue`, then set `interactive` on the lesson. Answers are saved in the learner's browser only.
 
 Replace the relevant production placeholders, update the format notice, and set `updatedAt`. Preserve the reading material, quiz, lesson status, and any existing release schedule. Review the current CSP before introducing a new host.
 

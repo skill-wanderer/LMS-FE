@@ -10,13 +10,14 @@ const lesson: Lesson = {
   order: 8,
   hideCompletion: false,
   createdAt: '2026-11-12',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-27',
+  interactive: 'better-method',
   content: `<div class="format-selector">
 <div class="format-notice">
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>Use the reading, full video, or audio to work through the lesson. The short video, slides, and infographic give you a quick way to review the main ideas.</p>
+    <p>Use the reading, full video, or audio to work through the lesson. The short video, slides, and infographic give you a quick way to review the main ideas. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
   </div>
 </div>
 

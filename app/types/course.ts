@@ -44,6 +44,31 @@ export interface QuizQuestion {
   incorrectExplanation?: string
 }
 
+/** Interactive exercises, one component each in ~/components/interactive. */
+export type InteractiveName =
+  | 'teacher-jobs'
+  | 'missed-episode'
+  | 'shelf-life'
+  | 'ask-well'
+  | 'method-mix'
+  | 'ship-log'
+  | 'weigh-anchor'
+  | 'better-method'
+  | 'video-gap'
+  | 'book-recall'
+
+export interface LessonComic {
+  title: string
+  /** Folder holding page-1.webp, page-2.webp and so on. No trailing slash. */
+  baseUrl: string
+  /** What happens on each page, in order. This is the alt text and sets the page count. */
+  pages: string[]
+  /** The complete comic. jsDelivr does not serve GitHub files over 20 MB; link those from raw.githubusercontent.com. */
+  pdfUrl?: string
+  /** Shown next to the download link, e.g. "27 MB". */
+  pdfSize?: string
+}
+
 export interface Lesson {
   id: string
   slug: string
@@ -60,6 +85,10 @@ export interface Lesson {
   hideCompletion?: boolean
   createdAt?: string
   updatedAt?: string
+  /** Adds a Comic tab to the lesson. */
+  comic?: LessonComic
+  /** Adds an Interactive tab to the lesson. */
+  interactive?: InteractiveName
   quiz?: {
     title?: string
     passPercentage?: number

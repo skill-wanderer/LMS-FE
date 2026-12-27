@@ -10,13 +10,14 @@ const lesson: Lesson = {
   order: 10,
   hideCompletion: false,
   createdAt: '2026-12-01',
-  updatedAt: '2026-12-09',
+  updatedAt: '2026-12-27',
+  interactive: 'book-recall',
   content: `<div class="format-selector">
 <div class="format-notice">
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>This lesson is available in <strong>multiple formats</strong>. Read it, watch it, listen to it, or review the slides and infographic.</p>
+    <p>This lesson is available in <strong>multiple formats</strong>. Read it, watch it, listen to it, or review the slides and infographic. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
   </div>
 </div>
 

@@ -10,13 +10,14 @@ const lesson: Lesson = {
   order: 9,
   hideCompletion: false,
   createdAt: '2026-12-01',
-  updatedAt: '2026-12-02',
+  updatedAt: '2026-12-27',
+  interactive: 'video-gap',
   content: `<div class="format-selector">
 <div class="format-notice">
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>Read the lesson, watch the videos, listen to the podcast, or review the slides and infographic.</p>
+    <p>Read the lesson, watch the videos, listen to the podcast, or review the slides and infographic. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
   </div>
 </div>
 

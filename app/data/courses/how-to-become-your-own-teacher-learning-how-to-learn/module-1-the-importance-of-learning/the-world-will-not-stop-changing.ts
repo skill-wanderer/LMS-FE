@@ -10,13 +10,14 @@ const lesson: Lesson = {
   order: 3,
   hideCompletion: false,
   createdAt: '2026-09-22',
-  updatedAt: '2026-10-05',
+  updatedAt: '2026-12-27',
+  interactive: 'shelf-life',
   content: `<div class="format-selector">
 <div class="format-notice">
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>This lesson is available in <strong>multiple formats</strong>. The lesson itself is the same in each one, so pick whichever suits your context right now.</p>
+    <p>This lesson is available in <strong>multiple formats</strong>. The lesson itself is the same in each one, so pick whichever suits your context right now. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
   </div>
 </div>
 

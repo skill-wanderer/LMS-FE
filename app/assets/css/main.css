@@ -329,6 +329,8 @@
   gap: 8px;
   flex-wrap: wrap;
   margin-bottom: 24px;
+  /* Clear the fixed navigation when the page scrolls here. */
+  scroll-margin-top: 90px;
 }
 
 .prose-content .format-tab {
