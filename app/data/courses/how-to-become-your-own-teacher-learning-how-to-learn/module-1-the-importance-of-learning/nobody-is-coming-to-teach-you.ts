@@ -17,7 +17,7 @@ const lesson: Lesson = {
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>This lesson is available in <strong>multiple formats</strong>. The lesson itself is the same in each one, so pick whichever suits your context right now. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
+    <p>This lesson is available in <strong>multiple formats</strong>. The lesson itself is the same in each one, so pick whichever suits your context right now. The <strong>Interactive</strong> tab lets you play with the idea once you have finished.</p>
   </div>
 </div>
 

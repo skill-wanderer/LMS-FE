@@ -17,7 +17,7 @@ const lesson: Lesson = {
   <span class="format-notice-icon">&#128161;</span>
   <div>
     <strong>Choose Your Learning Material</strong>
-    <p>Use the reading, full video, or audio to work through the lesson. The short video, slides, and infographic give you a quick way to review the main ideas. The <strong>Interactive</strong> tab is an exercise to do once you have finished.</p>
+    <p>Use the reading, full video, or audio to work through the lesson. The short video, slides, and infographic give you a quick way to review the main ideas. The <strong>Interactive</strong> tab lets you play with the idea once you have finished.</p>
   </div>
 </div>
 

@@ -44,7 +44,7 @@ export interface QuizQuestion {
   incorrectExplanation?: string
 }
 
-/** Interactive exercises, one component each in ~/components/interactive. */
+/** Interactive scenes, one component each in ~/components/interactive. */
 export type InteractiveName =
   | 'teacher-jobs'
   | 'missed-episode'

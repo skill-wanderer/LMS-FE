@@ -71,7 +71,15 @@ Link the PDF from `raw.githubusercontent.com`, because jsDelivr does not serve G
 
 ### Interactive
 
-Each exercise is a component in `app/components/interactive/`, built from the lesson's own ideas. To add one, create the component, add its name to `InteractiveName` in `app/types/course.ts` and to the map in `app/components/LessonFormatPanels.vue`, then set `interactive` on the lesson. Answers are saved in the learner's browser only.
+Each interactive is an animated scene in `app/components/interactive/`, built from the lesson's own idea. The learner drags things, drops them, and presses buttons that play an animation. There is nothing to type, and nothing is saved.
+
+To add one:
+
+1. Create the component. Call `useStage()` with the size of its wide and its tall layout, and put an `<InteractiveStage>` inside an `<InteractiveScene>`. `WeighAnchor.vue` is a good example to start from.
+2. Put the rules of the scene in `app/utils/interactive/`, where they can be tested without a screen.
+3. Add its name to `InteractiveName` in `app/types/course.ts` and to the map in `app/components/LessonFormatPanels.vue`, then set `interactive` on the lesson.
+
+Check it at phone, tablet, and desktop width: by dragging, by tapping, with the keyboard only, and with reduced motion switched on. Look at it in Safari and Firefox too, because browsers draw some of these things differently.
 
 Replace the relevant production placeholders, update the format notice, and set `updatedAt`. Preserve the reading material, quiz, lesson status, and any existing release schedule. Review the current CSP before introducing a new host.
 
